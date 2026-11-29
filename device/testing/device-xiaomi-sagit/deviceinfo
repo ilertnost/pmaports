@@ -34,4 +34,3 @@ deviceinfo_flash_kernel_on_update="true"
 # Required for devices using UFS as storage (instead of e.g. eMMC)
 deviceinfo_rootfs_image_sector_size="4096"
 deviceinfo_kernel_cmdline="console=ttyGS0,115200 console=tty1 consoleblank=0 loglevel=8 clk_ignore_unused pd_ignore_unused"
-deviceinfo_modules_initfs="gpucc-msm8998 qcom-labibb-regulator"
