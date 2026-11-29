@@ -1,0 +1,17 @@
+[connection]
+id=usb0
+uuid=2b6f0a5e-9c1d-4a77-8f1e-5c3d9a7b4e21
+type=ethernet
+interface-name=usb0
+autoconnect=true
+
+[ethernet]
+cloned-mac-address=preserve
+
+[ipv4]
+method=shared
+address1=172.16.42.1/24,172.16.42.1
+never-default=false
+
+[ipv6]
+method=ignore
