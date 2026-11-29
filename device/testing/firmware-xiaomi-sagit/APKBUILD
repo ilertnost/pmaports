@@ -27,6 +27,9 @@ package() {
 	while IFS="" read -r fw; do
 		install -Dm644 "$fw" "$pkgdir/lib/firmware/$fw"
 	done < "$srcdir"/firmware.files
+	# The mainline a5xx driver asks for a530_zap.mdt; the stock dump ships
+	# the same shader as a540_zap.mbn, so make it reachable under that name.
+	ln -s msm8998/xiaomi/a540_zap.mbn "$pkgdir"/lib/firmware/qcom/a530_zap.mbn
 }
 
 firmware_initramfs() {
