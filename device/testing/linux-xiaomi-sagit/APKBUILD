@@ -1,11 +1,10 @@
 # Mainline Linux for Xiaomi Mi 6 (sagit, MSM8998)
 pkgname=linux-xiaomi-sagit
-pkgver=7.2.11
+pkgver=7.4.0_rc4
 pkgrel=0
 _flavor=xiaomi-sagit
 _carch=arm64
 _config="config-xiaomi-sagit.aarch64"
-_commit=ea08c09791cddbfc57c995e154c20d09738339a3
 arch="aarch64"
 pkgdesc="Mainline Linux kernel for Xiaomi Mi 6 (MSM8998)"
 url="https://github.com/ilertnost/kernel_xiaomi_msm8998-mainline"
@@ -14,13 +13,14 @@ options="!strip !check !tracedeps
 	pmb:cross-native"
 makedepends="bash bison findutils flex linux-headers openssl-dev perl xz python3 py3-lxml
 	postmarketos-installkernel devicepkg-dev"
-source="https://github.com/ilertnost/kernel_xiaomi_msm8998-mainline/archive/$_commit.tar.gz
+source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
 	$_config"
-builddir="$srcdir/kernel_xiaomi_msm8998-mainline-$_commit"
+builddir="$srcdir/linux-7.4-rc4"
 prepare() { default_prepare; cp "$srcdir/$_config" .config; }
 build() {
 	unset LDFLAGS
 	make ARCH="$_carch" CC="${CC:-aarch64-alpine-linux-musl-gcc}" \
+		PYTHON3=/usr/bin/python3 \
 		KBUILD_BUILD_VERSION="$((pkgrel + 1))-$_flavor"
 }
 package() {
@@ -33,6 +33,6 @@ package() {
 		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
 }
 sha512sums="
-c0b42a1b787a34e20c10635429c18becdf229e060eeb1632e81f2774974c3bcd75f648f10e9f5e1dbeb14e39cda19b2ebebfb503d55ffa5ee7a8fa684fc83c94  ea08c09791cddbfc57c995e154c20d09738339a3.tar.gz
-3e6b6fa9e555af90fbb536f61fa14139173ea2719542cf42deebacbe7d26b572bd63fcd02e5c2c3be161f9db6080e44cd917605e469d3bc8ea5fcde36e2a78bc  config-xiaomi-sagit.aarch64
+df2d9560c6da42cf3620d7abb6b4070c86165b46c6e686f94c4585fc3b887d30cc38550390b1be2dccdafe226ad60f1e5604c080853c25da618a74d38bb75c28  v7.4-rc4.tar.gz
+d341f8237284bd4295e760a3800de7cb1c4f072267d76fc725ad691f359a334bc13b98fc6aed5a475915b08bc7e1f170684fdd8782b0e3535e5633dc5046241a  config-xiaomi-sagit.aarch64
 "
