@@ -23,6 +23,7 @@ source="
 	modules-initfs
 	phoc.ini
 	usb0.nmconnection
+	99-touch-output.rules
 "
 subpackages="
 	$pkgname-nonfree-firmware:nonfree_firmware
@@ -37,6 +38,8 @@ package() {
 	devicepkg_package $startdir $pkgname
 	install -Dm600 "$startdir"/usb0.nmconnection \
 		"$pkgdir"/etc/NetworkManager/system-connections/usb0.nmconnection
+	install -Dm644 "$startdir"/99-touch-output.rules \
+		"$pkgdir"/etc/udev/rules.d/99-touch-output.rules
 }
 
 nonfree_firmware() {
@@ -52,9 +55,10 @@ phosh() {
 }
 
 sha512sums="
-a4cece2c2e5acf5d6d0badd2ba9c741d53ed2c4165f3bf04e7406446a1908f690f6ff7fc20b2c150a8ce3559a4b05c31a58c725a300133df1958f11e66e60e66  deviceinfo
+e8265609ac888bde16c8247832896a06996eb531d98e517c01f6baf44731bf1d77523f85fbe659d4e528503a225c336646a04452807110185915143caa0499b4  deviceinfo
 40bd6d24d5ef2c696b9b06af509175d6304edd46eb3f1d4289d5801112b6c883572faf40460f68603dd304d6cab637eab8bfa13aea20d654009658ff4d0df0de  kernel-cmdline.conf
-1a58c96c0c73569eea2691e0dc817c3ab8e5e284049458c18d1db499dd1047e519b11f54331ab01ea8eedb824988cea51a41af19c079a54e8dbe42bd61dd37e6  modules-initfs
+ffa8a61f52a72ded504240ca79e482e2e68ea27fd2e63ce64c160c91f15c4a4c94f90d6d8cc571cc77971f2ce3fcb92effe51a96a4a947d2a2fe40453dfdedbd  modules-initfs
 2288f08a44aae5136c0c0c846501c2bd4bcb10f05454b40c6e4490d398385b8a7129216047b5eb7982ca6d62d3aa71f3e18bfb8661d0cd32c8a600685ca0da48  phoc.ini
 2c46223b518ccce76dd34d85cae126b6c4cced93c551c7ebccd53114a47d3f9e2f8e9966bd663eb4b2bb3c346b230756388fc9f311d6989d2ef908d875553758  usb0.nmconnection
+15885bef00c14d6f843c226a276bf9dc6ac4527e29399806edda00486441070024505620a48fbf8549629e3dfdf9b3939898c6e9fa2fc805153f76b61c7f2b6d  99-touch-output.rules
 "

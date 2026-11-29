@@ -1,0 +1,1 @@
+SUBSYSTEM=="input", ATTRS{name}=="Synaptics S3330", ENV{ID_PATH}="platform-c901000.display-controller"
