@@ -1,0 +1,38 @@
+# Mainline Linux for Xiaomi Mi 6 (sagit, MSM8998)
+pkgname=linux-xiaomi-sagit
+pkgver=7.2.11
+pkgrel=0
+_flavor=xiaomi-sagit
+_carch=arm64
+_config="config-xiaomi-sagit.aarch64"
+_commit=ea08c09791cddbfc57c995e154c20d09738339a3
+arch="aarch64"
+pkgdesc="Mainline Linux kernel for Xiaomi Mi 6 (MSM8998)"
+url="https://github.com/ilertnost/kernel_xiaomi_msm8998-mainline"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps
+	pmb:cross-native"
+makedepends="bash bison findutils flex linux-headers openssl-dev perl xz python3 py3-lxml
+	postmarketos-installkernel devicepkg-dev"
+source="https://github.com/ilertnost/kernel_xiaomi_msm8998-mainline/archive/$_commit.tar.gz
+	$_config"
+builddir="$srcdir/kernel_xiaomi_msm8998-mainline-$_commit"
+prepare() { default_prepare; cp "$srcdir/$_config" .config; }
+build() {
+	unset LDFLAGS
+	make ARCH="$_carch" CC="${CC:-aarch64-alpine-linux-musl-gcc}" \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1))-$_flavor"
+}
+package() {
+	mkdir -p "$pkgdir"/boot
+	make zinstall modules_install dtbs_install ARCH="$_carch" \
+		INSTALL_PATH="$pkgdir"/boot INSTALL_MOD_PATH="$pkgdir" \
+		INSTALL_MOD_STRIP=1 INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
+	rm -f "$pkgdir"/lib/modules/*/build "$pkgdir"/lib/modules/*/source
+	install -D "$builddir"/include/config/kernel.release \
+		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
+}
+sha512sums="
+c0b42a1b787a34e20c10635429c18becdf229e060eeb1632e81f2774974c3bcd75f648f10e9f5e1dbeb14e39cda19b2ebebfb503d55ffa5ee7a8fa684fc83c94  ea08c09791cddbfc57c995e154c20d09738339a3.tar.gz
+a1b22ce82abee1bc19f0f88d3048d09da791374748956295ec900ef6bfe4b7104cdd39745da21191a2c6c946043b5d18c539c897cbaff6b6aaf5f3bf44ecfdfd  config-xiaomi-sagit.aarch64
+"
