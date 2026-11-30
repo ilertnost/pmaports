@@ -1,0 +1,27 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] arm64: dts: qcom: sagit: give the RMI4 fn12 node its required properties
+
+rmi_2d_sensor_of_probe() returns the first error it hits, so a node that
+only has sensor-type and the panel size aborts the fn12 probe and the
+touchscreen never registers an input device. Provide the offsets, the
+delta thresholds and the report mask as well.
+
+--- a/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
++++ b/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
+@@ -209,6 +209,16 @@
+ 			touchscreen-y-mm = <114>;
+ 			syna,sensor-type = <1>;
+ 			syna,rezero-wait-ms = <20>;
++			/*
++			 * rmi_2d_sensor_of_probe() bails out on the first missing
++			 * property, which makes the whole fn12 probe fail and no
++			 * input device appear at all.
++			 */
++			syna,offset-x = <0>;
++			syna,offset-y = <0>;
++			syna,delta-x-threshold = <5>;
++			syna,delta-y-threshold = <5>;
++			syna,disable-report-mask = <0>;
+ 		};
+ 
+ 		rmi4-f1a@1a {

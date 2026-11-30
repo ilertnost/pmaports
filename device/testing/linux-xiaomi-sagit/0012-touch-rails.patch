@@ -1,0 +1,59 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] arm64: dts: qcom: sagit: fix the touch supply rails
+
+The VDDTS rail is enabled by driving GPIO50 high, but the node asked for
+GPIO_ACTIVE_LOW without enable-active-high, so the rail was driven the
+wrong way and the panel and the touch controller only kept working
+because the bootloader had left the rail on. Use the right polarity and
+keep the rail, plus the panel I/O rail L14A, always on.
+
+The attention line is edge-triggered again, as in the vendor tree.
+
+--- a/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
++++ b/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
+@@ -170,10 +170,14 @@
+ 		compatible = "regulator-fixed";
+ 		regulator-name = "disp-vddts-regulator";
+ 		/*
+-		 * GPIO50 low = rail on: drives the panel and the touch
+-		 * controller. Keep it on so the bootloader state is preserved.
++		 * Panel + touch VDDTS rail: GPIO50 high enables it. The old
++		 * ACTIVE_LOW polarity drove the line the wrong way, so the rail
++		 * only stayed on because the bootloader had left it on. The
++		 * panel driver never requests it and the touch driver probes
++		 * much later, so keep it on explicitly.
+ 		 */
+-		gpio = <&tlmm 50 GPIO_ACTIVE_LOW>;
++		gpio = <&tlmm 50 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
+ 		regulator-always-on;
+ 		regulator-boot-on;
+ 	};
+@@ -198,12 +202,10 @@
+ 
+ 		interrupt-parent = <&tlmm>;
+ 		/*
+-		 * The attention line is level-low: the controller holds it low
+-		 * until the host has read the report. With an edge-falling
+-		 * interrupt only the first assertion ever fires, so the driver
+-		 * sees the device at probe and then never again.
++		 * Edge-triggered attention, as in the vendor tree: the sensor
++		 * re-asserts the line after every report the driver reads.
+ 		 */
+-		interrupts = <125 IRQ_TYPE_LEVEL_LOW>;
++		interrupts = <125 IRQ_TYPE_EDGE_FALLING>;
+ 		reset-gpios = <&tlmm 89 GPIO_ACTIVE_LOW>;
+ 
+ 		pinctrl-names = "default", "sleep";
+@@ -436,9 +438,11 @@
+ 			regulator-max-microvolt = <2960000>;
+ 		};
+ 
++		/* Panel I/O rail (vddio). No driver requests it yet, keep it on. */
+ 		vreg_l14a_1p8: l14 {
+ 			regulator-min-microvolt = <1800000>;
+ 			regulator-max-microvolt = <1800000>;
++			regulator-always-on;
+ 		};
+ 
+ 		vreg_l15a_1p8: l15 {

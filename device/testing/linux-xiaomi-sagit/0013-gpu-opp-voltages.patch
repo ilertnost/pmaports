@@ -1,0 +1,110 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] arm64: dts: qcom: msm8998: scale the a540 through the vendor CPR ceilings
+
+Give every GPU OPP downstream's GFX CPR4 open-loop voltage ceiling for
+msm8998 v2 (724/772/832/916/968/1024/1088 mV for 257/342/414/515/596/670/
+710 MHz), wire the GPU to pm8005 s1 in the sagit board file and keep all
+corners enabled, so dev_pm_opp_set_rate() scales voltage together with
+frequency instead of running the rail at whatever the bootloader left.
+
+--- a/arch/arm64/boot/dts/qcom/msm8998.dtsi
++++ b/arch/arm64/boot/dts/qcom/msm8998.dtsi
+@@ -1617,44 +1617,60 @@
+ 
+ 			gpu_opp_table: opp-table {
+ 				compatible = "operating-points-v2";
++				/*
++				 * opp-microvolt is the vdd_gfx (core rail) voltage:
++				 * downstream's GFX CPR4 per-corner ceilings for msm8998
++				 * v2, one corner per OPP. Without closed-loop CPR the
++				 * ceiling is the only value that is safe for every fused
++				 * part. Triplets <target min max>, with max at the rail
++				 * limit because pm8005 s1 has discrete steps and an exact
++				 * non-step value would be rejected.
++				 */
+ 				opp-710000097 {
+ 					opp-hz = /bits/ 64 <710000097>;
++					opp-microvolt = <1088000 1088000 1100000>;
+ 					opp-level = <RPM_SMD_LEVEL_TURBO>;
+ 					opp-supported-hw = <0xff>;
+ 				};
+ 
+ 				opp-670000048 {
+ 					opp-hz = /bits/ 64 <670000048>;
++					opp-microvolt = <1024000 1024000 1100000>;
+ 					opp-level = <RPM_SMD_LEVEL_NOM_PLUS>;
+ 					opp-supported-hw = <0xff>;
+ 				};
+ 
+ 				opp-596000097 {
+ 					opp-hz = /bits/ 64 <596000097>;
++					opp-microvolt = <968000 968000 1100000>;
+ 					opp-level = <RPM_SMD_LEVEL_NOM>;
+ 					opp-supported-hw = <0xff>;
+ 				};
+ 
+ 				opp-515000097 {
+ 					opp-hz = /bits/ 64 <515000097>;
++					opp-microvolt = <916000 916000 1100000>;
+ 					opp-level = <RPM_SMD_LEVEL_SVS_PLUS>;
+ 					opp-supported-hw = <0xff>;
+ 				};
+ 
+ 				opp-414000000 {
+ 					opp-hz = /bits/ 64 <414000000>;
++					opp-microvolt = <832000 832000 1100000>;
+ 					opp-level = <RPM_SMD_LEVEL_SVS>;
+ 					opp-supported-hw = <0xff>;
+ 				};
+ 
+ 				opp-342000000 {
+ 					opp-hz = /bits/ 64 <342000000>;
++					opp-microvolt = <772000 772000 1100000>;
+ 					opp-level = <RPM_SMD_LEVEL_LOW_SVS>;
+ 					opp-supported-hw = <0xff>;
+ 				};
+ 
+ 				opp-257000000 {
+ 					opp-hz = /bits/ 64 <257000000>;
++					opp-microvolt = <724000 724000 1100000>;
+ 					opp-level = <RPM_SMD_LEVEL_MIN_SVS>;
+ 					opp-supported-hw = <0xff>;
+ 				};
+--- a/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
++++ b/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
+@@ -297,7 +297,7 @@
+ 		regulator-max-microvolt = <1100000>;
+ 		regulator-enable-ramp-delay = <500>;
+ 
+-		/* hack until we rig up the gpu consumer */
++		/* kept on until the GPU OPP table is the only consumer */
+ 		regulator-always-on;
+ 	};
+ };
+@@ -871,6 +871,9 @@
+ &adreno_gpu {
+ 	status = "okay";
+ 
++	/* VDD_GFX comes from pm8005 s1 and is scaled through the OPP table. */
++	vdd-supply = <&pm8005_s1>;
++
+ 	zap-shader {
+ 		memory-region = <&zap_shader_region>;
+ 		firmware-name = "qcom/msm8998/xiaomi/a540_zap.mbn";
+@@ -878,13 +881,10 @@
+ 
+ 	opp-table {
+ 		/*
+-		 * VDD_GFX is pm8005_s1, which is kept always-on at 988 mV, so
+-		 * the Adreno 540 can run at its nominal corners.  Only the two
+-		 * highest corners (670/710 MHz) stay disabled: they want the
+-		 * GPU CPR, which mainline does not have.
++		 * All corners stay enabled: every OPP carries downstream's GFX
++		 * CPR4 open-loop ceiling, which is safe without closed-loop CPR.
++		 * 670 and 710 MHz are the thermal limit, not a missing regulator.
+ 		 */
+-		/delete-node/ opp-710000097;
+-		/delete-node/ opp-670000048;
+ 	};
+ };
+ 

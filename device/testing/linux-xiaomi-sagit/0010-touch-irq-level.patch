@@ -1,0 +1,26 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] arm64: dts: qcom: sagit: make the Synaptics attention IRQ level-low
+
+The RMI4 S3330 keeps the attention line asserted until the report has been
+read, so an edge-falling interrupt fires once at probe and never again:
+the counters stay flat and the touchscreen looks dead. Use level-low and
+give the node its reset GPIO while here.
+
+--- a/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
++++ b/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
+@@ -186,7 +186,14 @@
+ 		#size-cells = <0>;
+ 
+ 		interrupt-parent = <&tlmm>;
+-		interrupts = <125 IRQ_TYPE_EDGE_FALLING>;
++		/*
++		 * The attention line is level-low: the controller holds it low
++		 * until the host has read the report. With an edge-falling
++		 * interrupt only the first assertion ever fires, so the driver
++		 * sees the device at probe and then never again.
++		 */
++		interrupts = <125 IRQ_TYPE_LEVEL_LOW>;
++		reset-gpios = <&tlmm 89 GPIO_ACTIVE_LOW>;
+ 
+ 		pinctrl-names = "default", "sleep";
+ 		pinctrl-0 = <&ts_active_state>;
