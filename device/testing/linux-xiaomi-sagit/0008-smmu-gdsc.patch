@@ -1,0 +1,43 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] arm64: dts: qcom: msm8998: make the MMSS SMMU probe on sagit
+
+The bimc_smmu GDSC is voted on by the bootloader and its cxcs entry never
+completes, so arm-smmu cd00000 fails with -110 and the DPU ends up with
+"no IOMMU, bailing out" / dpu_kms_mmu_init -19. Do not attach the domain
+to the SMMU node and keep the GDSC hardware controlled and always on.
+
+--- a/drivers/clk/qcom/mmcc-msm8998.c
++++ b/drivers/clk/qcom/mmcc-msm8998.c
+@@ -2616,13 +2616,18 @@
+ static struct gdsc bimc_smmu_gdsc = {
+ 	.gdscr = 0xe020,
+ 	.gds_hw_ctrl = 0xe024,
+-	.cxcs = (unsigned int []){ 0xe008 },
+-	.cxc_count = 1,
+ 	.pd = {
+ 		.name = "bimc_smmu",
+ 	},
+ 	.pwrsts = PWRSTS_OFF_ON,
+-	.flags = VOTABLE,
++	/*
++	 * This GDSC is voted on by the bootloader through the bimc vote
++	 * registers, and the vote logic never completes for the cxcs entries
++	 * modelled here, so the SMMU probe times out with -110 and the whole
++	 * display stack stays in deferred probe. Keep the domain hardware
++	 * controlled and always on, like the downstream driver does.
++	 */
++	.flags = HW_CTRL | ALWAYS_ON,
+ };
+ 
+ static struct clk_regmap *mmcc_msm8998_clocks[] = {
+--- a/arch/arm64/boot/dts/qcom/msm8998.dtsi
++++ b/arch/arm64/boot/dts/qcom/msm8998.dtsi
+@@ -3253,8 +3253,6 @@
+ 				<GIC_SPI 261 IRQ_TYPE_LEVEL_HIGH>,
+ 				<GIC_SPI 262 IRQ_TYPE_LEVEL_HIGH>,
+ 				<GIC_SPI 272 IRQ_TYPE_LEVEL_HIGH>;
+-
+-			power-domains = <&mmcc BIMC_SMMU_GDSC>;
+ 		};
+ 
+ 		remoteproc_adsp: remoteproc@17300000 {

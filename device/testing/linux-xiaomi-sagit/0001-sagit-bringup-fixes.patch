@@ -1,0 +1,117 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] sagit bring-up fixes (7.4-rc4, without the vblank arming hack)
+
+GDSC NO_SYNC_STATE, DSI clock NOCACHE, balanced WLED OVP IRQ, plain vtotal
+tearcheck and a NULL guard in state duplication. The page-flip arming at
+the next vblank is intentionally left out: without a matching vblank_get
+it underflows drm_vblank_put() on every commit.
+
+--- a/drivers/clk/qcom/gdsc.c
++++ b/drivers/clk/qcom/gdsc.c
+@@ -513,6 +513,9 @@
+ 
+ 	if (sc->flags & ALWAYS_ON)
+ 		sc->pd.flags |= GENPD_FLAG_ALWAYS_ON;
++
++	/* HACK (sagit): keep the bootloader GDSC power state. */
++	sc->pd.flags |= GENPD_FLAG_NO_SYNC_STATE;
+ 	if (!sc->pd.power_off)
+ 		sc->pd.power_off = gdsc_disable;
+ 	if (!sc->pd.power_on)
+--- a/drivers/clk/qcom/mmcc-msm8998.c
++++ b/drivers/clk/qcom/mmcc-msm8998.c
+@@ -470,7 +470,7 @@
+ 		.parent_data = mmss_xo_dsibyte,
+ 		.num_parents = ARRAY_SIZE(mmss_xo_dsibyte),
+ 		.ops = &clk_byte2_ops,
+-		.flags = CLK_SET_RATE_PARENT,
++		.flags = CLK_SET_RATE_PARENT | CLK_GET_RATE_NOCACHE,
+ 	},
+ };
+ 
+@@ -483,7 +483,7 @@
+ 		.parent_data = mmss_xo_dsibyte,
+ 		.num_parents = ARRAY_SIZE(mmss_xo_dsibyte),
+ 		.ops = &clk_byte2_ops,
+-		.flags = CLK_SET_RATE_PARENT,
++		.flags = CLK_SET_RATE_PARENT | CLK_GET_RATE_NOCACHE,
+ 	},
+ };
+ 
+@@ -1034,7 +1034,7 @@
+ 		.parent_data = mmss_xo_dsi0pll_dsi1pll,
+ 		.num_parents = ARRAY_SIZE(mmss_xo_dsi0pll_dsi1pll),
+ 		.ops = &clk_pixel_ops,
+-		.flags = CLK_SET_RATE_PARENT,
++		.flags = CLK_SET_RATE_PARENT | CLK_GET_RATE_NOCACHE,
+ 	},
+ };
+ 
+@@ -1048,7 +1048,7 @@
+ 		.parent_data = mmss_xo_dsi0pll_dsi1pll,
+ 		.num_parents = ARRAY_SIZE(mmss_xo_dsi0pll_dsi1pll),
+ 		.ops = &clk_pixel_ops,
+-		.flags = CLK_SET_RATE_PARENT,
++		.flags = CLK_SET_RATE_PARENT | CLK_GET_RATE_NOCACHE,
+ 	},
+ };
+ 
+--- a/drivers/video/backlight/qcom-wled.c
++++ b/drivers/video/backlight/qcom-wled.c
+@@ -197,6 +197,7 @@
+ 	bool disabled_by_short;
+ 	bool has_short_detect;
+ 	bool cabc_disabled;
++	bool ovp_irq_enabled;
+ 	int short_irq;
+ 	int ovp_irq;
+ 
+@@ -338,7 +339,11 @@
+ {
+ 	struct wled *wled = container_of(work,
+ 					 struct wled, ovp_work.work);
+-	enable_irq(wled->ovp_irq);
++
++	if (!wled->ovp_irq_enabled) {
++		enable_irq(wled->ovp_irq);
++		wled->ovp_irq_enabled = true;
++	}
+ }
+ 
+ static int wled_module_enable(struct wled *wled, int val)
+@@ -365,8 +370,11 @@
+ 			 */
+ 			schedule_delayed_work(&wled->ovp_work, HZ / 100);
+ 		} else {
+-			if (!cancel_delayed_work_sync(&wled->ovp_work))
++			cancel_delayed_work_sync(&wled->ovp_work);
++			if (wled->ovp_irq_enabled) {
+ 				disable_irq(wled->ovp_irq);
++				wled->ovp_irq_enabled = false;
++			}
+ 		}
+ 	}
+ 
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_cmd.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_cmd.c
+@@ -392,7 +392,7 @@
+ 	 * TE event coming from the display TE pin we won't stall immediately
+ 	 */
+ 	tc_cfg.hw_vsync_mode = 1;
+-	tc_cfg.sync_cfg_height = mode->vtotal * 2;
++	tc_cfg.sync_cfg_height = mode->vtotal;
+ 	tc_cfg.vsync_init_val = mode->vdisplay;
+ 	tc_cfg.sync_threshold_start = DEFAULT_TEARCHECK_SYNC_THRESH_START;
+ 	tc_cfg.sync_threshold_continue = DEFAULT_TEARCHECK_SYNC_THRESH_CONTINUE;
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+@@ -1161,6 +1161,9 @@
+ {
+ 	struct dpu_crtc_state *cstate, *old_cstate = to_dpu_crtc_state(crtc->state);
+ 
++	if (!old_cstate)
++		return NULL;
++
+ 	cstate = kmemdup(old_cstate, sizeof(*old_cstate), GFP_KERNEL);
+ 	if (!cstate) {
+ 		DPU_ERROR("failed to allocate state\n");

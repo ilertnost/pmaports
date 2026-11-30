@@ -14,7 +14,15 @@ options="!strip !check !tracedeps
 makedepends="bash bison findutils flex linux-headers openssl-dev perl xz python3 py3-lxml
 	postmarketos-installkernel devicepkg-dev"
 source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
-	$_config"
+	$_config
+	0001-sagit-bringup-fixes.patch
+	0002-sagit-display-dts.patch
+	0003-ath10k-persist-split-amsdu.patch
+	0004-pmi8998-fuel-gauge.patch
+	0005-qcom-smbx-bypass-charging.patch
+	0007-clk-mmss-fixes.patch
+	0008-smmu-gdsc.patch
+	0009-msm-vblank-refs.patch"
 builddir="$srcdir/linux-7.4-rc4"
 prepare() { default_prepare; cp "$srcdir/$_config" .config; }
 build() {
@@ -34,5 +42,13 @@ package() {
 }
 sha512sums="
 df2d9560c6da42cf3620d7abb6b4070c86165b46c6e686f94c4585fc3b887d30cc38550390b1be2dccdafe226ad60f1e5604c080853c25da618a74d38bb75c28  v7.4-rc4.tar.gz
-d341f8237284bd4295e760a3800de7cb1c4f072267d76fc725ad691f359a334bc13b98fc6aed5a475915b08bc7e1f170684fdd8782b0e3535e5633dc5046241a  config-xiaomi-sagit.aarch64
+a6f0eaf62f20611347e7437cf0fd09c0444028fc8243737aa6ece870ef454ead7b889261520ffd8a92ffc78b5c53da5a345c9c0706d7aca0c8f8a707bc4c0d29  config-xiaomi-sagit.aarch64
+d76efb59e2da8c09d562c09e44d8799a4f7aa0264c8327d98ca5e83a81adae69060475a4df0c992c2735340c54f78028704cd488a9fdc44174e29956cecad11c  0001-sagit-bringup-fixes.patch
+0b7d89a0176269987bced1f524e8fe8b737270557e2b45aae40a56f0af4964bbeae722aba97b638e5a0af412b3913bf78bccf0b91a945e27295c4aabb8dbad98  0002-sagit-display-dts.patch
+22782a06bda4e9ea072c02d6d1362a2e6a803e574cd9823b21be83014ee73cf237e0a6b0eff465425f47a14feaca3553e9f3b3e4053ecd09cd4d3cf33f2be1cf  0003-ath10k-persist-split-amsdu.patch
+dd6f738f4ace2a212cf75121ccde32dff62c777f4750cf5763e8b1964f206e25c2fa8ddfc09ac3dad65188261746c63747f7326eafd8af5cf50c187fc47536bd  0004-pmi8998-fuel-gauge.patch
+102f85442e4412417a1b06239679cb636608e1fce82ac535f8fd14507804e0fa8ee5917af604e3f69011c25373cb1adf147280def88a3d39b240bc5650e70afd  0005-qcom-smbx-bypass-charging.patch
+1393dbaba8f6d0908264ba059fd0fa88cd06a92e86dad5ba340fac6816744f7872db929f378c98fd5548fc060d5166712d0ce2bd771ae9fd8e19cfda53871fbe  0007-clk-mmss-fixes.patch
+1ee81135263ccc9530d00709a51e9354928bccb278e3bd77bf324e9634628ef05d178f50312b6a9a992d7d08ed30e5bea26f3b50dc5cf92acd4d5b0330dbc421  0008-smmu-gdsc.patch
+93edf53b92ca4fd780b7ed585a828cffca96e270243739d63090305de4f3cb8dbbb0e3c659fe09645a0dfb6e4b1a0c288629464e32fb5bde2a21949096aa95a4  0009-msm-vblank-refs.patch
 "
