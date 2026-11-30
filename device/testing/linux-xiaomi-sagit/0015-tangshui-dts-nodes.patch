@@ -1,0 +1,56 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] arm64: dts: qcom: sagit: remote processors, TFA9888 and PMIC ADC
+
+Wire up the board the way the 7.3.5 port does: SPKR/remote processors
+(ADSP, MSS, SLPI) with firmware names, the TFA9888 amplifier on BLSP2
+I2C4, the PMIC RRADC and the LPASS SMMU.
+
+The GLINK/APR edges are left out for now: 7.4 does not carry the APR
+dt-bindings that the downstream node needs.
+
+--- a/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
++++ b/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
+@@ -891,3 +891,43 @@
+ &adreno_smmu {
+ 	status = "okay";
+ };
++
++&blsp2_i2c4 {
++	status = "okay";
++
++	tfa9888: audio-codec@34 {
++		compatible = "nxp,tfa9888";
++		reg = <0x34>;
++		reset-gpios = <&tlmm 41 GPIO_ACTIVE_HIGH>;
++		interrupt-parent = <&tlmm>;
++		interrupts = <42 IRQ_TYPE_EDGE_FALLING>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&tfa9888_rst_default &tfa9888_irq_default>;
++		sound-name-prefix = "Speaker";
++		#sound-dai-cells = <0>;
++	};
++};
++
++&pmi8998_rradc {
++	status = "okay";
++};
++
++&remoteproc_adsp {
++	firmware-name = "qcom/msm8998/xiaomi/adsp.mbn";
++	status = "okay";
++
++};
++
++&remoteproc_mss {
++	firmware-name = "qcom/msm8998/xiaomi/mba.mbn", "qcom/msm8998/xiaomi/modem.mbn";
++	status = "okay";
++};
++
++&remoteproc_slpi {
++	firmware-name = "qcom/msm8998/xiaomi/slpi_v2.mbn";
++	status = "okay";
++};
++
++&lpass_q6_smmu {
++	status = "okay";
++};

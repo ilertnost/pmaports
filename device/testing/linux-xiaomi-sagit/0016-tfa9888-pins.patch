@@ -1,0 +1,29 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] arm64: dts: qcom: sagit: pin states for the TFA9888 amplifier
+
+The amplifier node points at these two pinctrl states for its reset line
+and IRQ; without them the board DTB fails to reference phandles.
+
+--- a/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
++++ b/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
+@@ -931,3 +931,20 @@
+ &lpass_q6_smmu {
+ 	status = "okay";
+ };
++
++&tlmm {
++	tfa9888_rst_default: tfa9888-rst-default-state {
++		pins = "gpio41";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	tfa9888_irq_default: tfa9888-irq-default-state {
++		pins = "gpio42";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-up;
++		input-enable;
++	};
++};

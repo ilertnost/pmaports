@@ -13,7 +13,8 @@ options="!strip !check !tracedeps
 	pmb:cross-native"
 makedepends="bash bison findutils flex linux-headers openssl-dev perl xz python3 py3-lxml
 	postmarketos-installkernel devicepkg-dev"
-source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
+source="
+	https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
 	$_config
 	0001-sagit-bringup-fixes.patch
 	0002-sagit-display-dts.patch
@@ -23,6 +24,11 @@ source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
 	0007-clk-mmss-fixes.patch
 	0008-smmu-gdsc.patch
 	0009-msm-vblank-refs.patch
+	0010-touch-irq-level.patch
+	0011-touch-f12-props.patch
+	0012-touch-rails.patch
+	0013-gpu-opp-voltages.patch
+	t0003-tfa9888-codec.patch
 	p0001-iommu-arm-smmu-qcom-Skip-the-TTBR1-quirk-for-MSM8998.patch
 	p0002-iommu-arm-smmu-qcom-Add-MSM8998-and-SDM660-mss-compa.patch
 	p0004-clk-qcom-gcc-msm8998-Mark-hmss-gpu-ahb-critical.patch
@@ -51,7 +57,6 @@ source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
 	p0038-media-qcom-camss-vfe-4-8-override-the-write-master-c.patch
 	p0039-media-qcom-camss-vfe-4-8-keep-the-bus-bridge-out-of-.patch
 	p0040-dt-bindings-media-qcom-msm8998-camss-document-the-MS.patch
-	p0042-media-qcom-camss-add-support-for-the-MSM8998-CAMSS.patch
 	p0045-watchdog-qcom-wdt-add-arm_on_probe-module-parameter.patch
 	p0049-drm-msm-dpu-msm8998-drop-the-nonexistent-CTL_START-i.patch
 	p0050-drm-msm-dsi-serialize-cmd-mode-DCS-transfers-against.patch
@@ -65,6 +70,8 @@ source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
 	p0066-drm-msm-pipeline-commits-by-dropping-the-post-kickof.patch
 	p0067-drm-msm-devfreq-wake-the-GPU-at-the-top-OPP-not-at-t.patch
 	p0071-pmdomain-qcom-add-support-for-CPR-v3-v4-and-Hardened.patch
+	p0072-cpufreq-qcom-hw-implement-CPRh-aware-OSM-programming.patch
+	p0073-arm64-dts-qcom-msm8998-add-CPRh-and-cpufreq-hw-nodes.patch
 	p0075-ASoC-q6afe-fix-the-inverted-I2S-word-clock-source.patch
 	p0076-ASoC-wcd934x-open-the-slave-port-when-the-stream-sta.patch
 	p0077-ASoC-wcd934x-derive-EXT_CLK_DIV_RATIO-from-the-MCLK-.patch
@@ -73,6 +80,10 @@ source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
 	p0083-arm64-dts-qcom-msm8998-Add-disabled-slimbus-support.patch
 	p0086-cpufreq-qcom-hw-only-read-a-DCVS-control-register-th.patch
 	p0087-ASoC-wcd934x-unmute-the-TX-PGA-after-the-decimator-i.patch
+	p0089-pmdomain-qcom-cpr3-arm-the-CPRh-loop-only-once-the-O.patch
+	p0090-cpufreq-qcom-hw-BRINGUP-walk-the-OSM-setup-one-step-.patch
+	p0091-pmdomain-qcom-cpr3-BRINGUP-walk-the-CPRh-setup-one-p.patch
+	p0092-cpufreq-qcom-hw-do-not-device-link-a-CPU-to-its-CPRh.patch
 	p0094-clk-qcom-mmcc-msm8998-keep-the-MMSS-config-NoC-AHB-c.patch
 	p0096-arm64-dts-qcom-msm8998-add-the-IPA-block.patch
 	p0098-ASoC-wcd934x-apply-the-vendor-register-init-sequence.patch
@@ -82,11 +93,12 @@ source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
 	p0104-ASoC-wcd934x-parse-the-mic-bias-voltages-from-the-de.patch
 	p0105-media-qcom-camss-vfe-4-8-write-the-write-master-addr.patch
 	p0107-media-qcom-camss-vfe-gen1-write-every-frame-the-call.patch
-	p0108-media-qcom-camss-ispif-clear-the-msm8998-interface-s.patch
+	p0111-cpufreq-qcom-hw-msm8998-request-a-corner-before-star.patch
 	p0112-wifi-ath10k-handle-the-DROP-HTT-tx-completion-status.patch
 	p0113-wifi-ath10k-restart-the-firmware-when-a-SET_KEY-inst.patch
 	p0114-ASoC-codecs-wcd-mbhc-v2-fix-double-release-of-the-MI.patch
 	p0115-media-qcom-camss-vfe-reference-count-the-power-domai.patch
+	p0116-cpufreq-qcom-hw-msm8998-program-the-APM-threshold-co.patch
 	p0120-media-qcom-camss-csiphy-add-a-module-parameter-to-sw.patch
 	p0121-drm-msm-do-not-tear-down-shared-VM-mappings-on-GEM-h.patch
 	p0122-wifi-ath10k-shorten-the-QMI-transaction-timeout-to-t.patch
@@ -140,10 +152,12 @@ source="https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc4.tar.gz
 	p0243-wifi-ath10k-trust-the-WMI-service-map-for-WoWLAN-on-.patch
 	p0249-thermal-qcom-lmh-support-the-msm8998-limiter-thermal.patch
 	p0251-drm-msm-a5xx-enable-the-A540-s-on-die-limiter-and-fe.patch
-	0010-touch-irq-level.patch
-	0011-touch-f12-props.patch
-	0012-touch-rails.patch
-	0013-gpu-opp-voltages.patch"
+	0014-cpufreq-related-cpus-count.patch
+	0015-tangshui-dts-nodes.patch
+	0016-tfa9888-pins.patch
+	0017-enable-cprh.patch
+	0019-msm8998-uses-tz.patch
+"
 builddir="$srcdir/linux-7.4-rc4"
 prepare() { default_prepare; cp "$srcdir/$_config" .config; }
 build() {
@@ -161,9 +175,10 @@ package() {
 	install -D "$builddir"/include/config/kernel.release \
 		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
 }
+
 sha512sums="
 df2d9560c6da42cf3620d7abb6b4070c86165b46c6e686f94c4585fc3b887d30cc38550390b1be2dccdafe226ad60f1e5604c080853c25da618a74d38bb75c28  v7.4-rc4.tar.gz
-a6f0eaf62f20611347e7437cf0fd09c0444028fc8243737aa6ece870ef454ead7b889261520ffd8a92ffc78b5c53da5a345c9c0706d7aca0c8f8a707bc4c0d29  config-xiaomi-sagit.aarch64
+63f4094112718d307097f8d5a3fd72957c261b8e56fdd7c49640bff50148eecec3c6381f3d471bc01b40d1f59a4d2c528ffc91a7fe11d47260ff639073e37ce1  config-xiaomi-sagit.aarch64
 d76efb59e2da8c09d562c09e44d8799a4f7aa0264c8327d98ca5e83a81adae69060475a4df0c992c2735340c54f78028704cd488a9fdc44174e29956cecad11c  0001-sagit-bringup-fixes.patch
 0b7d89a0176269987bced1f524e8fe8b737270557e2b45aae40a56f0af4964bbeae722aba97b638e5a0af412b3913bf78bccf0b91a945e27295c4aabb8dbad98  0002-sagit-display-dts.patch
 22782a06bda4e9ea072c02d6d1362a2e6a803e574cd9823b21be83014ee73cf237e0a6b0eff465425f47a14feaca3553e9f3b3e4053ecd09cd4d3cf33f2be1cf  0003-ath10k-persist-split-amsdu.patch
@@ -172,6 +187,11 @@ dd6f738f4ace2a212cf75121ccde32dff62c777f4750cf5763e8b1964f206e25c2fa8ddfc09ac3da
 1393dbaba8f6d0908264ba059fd0fa88cd06a92e86dad5ba340fac6816744f7872db929f378c98fd5548fc060d5166712d0ce2bd771ae9fd8e19cfda53871fbe  0007-clk-mmss-fixes.patch
 1ee81135263ccc9530d00709a51e9354928bccb278e3bd77bf324e9634628ef05d178f50312b6a9a992d7d08ed30e5bea26f3b50dc5cf92acd4d5b0330dbc421  0008-smmu-gdsc.patch
 93edf53b92ca4fd780b7ed585a828cffca96e270243739d63090305de4f3cb8dbbb0e3c659fe09645a0dfb6e4b1a0c288629464e32fb5bde2a21949096aa95a4  0009-msm-vblank-refs.patch
+e4679ebdea37a338d5ac653333ac3fd864b84af22f7d6d4e2f37801b0d7475fb7330f5dba5c3c00ace285cf9553b90a4f2106a55d5aaec5bca2d02c5b244701f  0010-touch-irq-level.patch
+e45841e0b3cbd483eb7bc6514816615c085bce7e093d57358e727fc447a41446549f76dbe87a73a9b597a97891e12890aa0746f2859025805e3f7524c5943573  0011-touch-f12-props.patch
+6a6ecf53cd091bdcd0e9a5fbab0881415eb80047bf24b0a6d04e9f6eaf1e315b8d744ff0ea3aa77c997121f22d12e0658a0230483fe6046488ea9bbe26f59104  0012-touch-rails.patch
+af189480668078a39e8b5f1c62c71de086402b9f6edfd3a1bc72f0e24a4e4bb8e08aa8cd78ceb7654d7fc8da266a307b5bc55cf89d81bc97e62e040ee4a1ea00  0013-gpu-opp-voltages.patch
+4a3ad6e2d8d286bf2f05a6001fbd79ec5363c665d87a5c2a61aae66d7feacd4214ba71f72f70e456469162b2260122907e9ec6dd89797c9d2e48bb7426b624dd  t0003-tfa9888-codec.patch
 0858ed26e3c55bec0208b918e3438657e0b468b75b5d4f2a994dbe05cf1ff82bf3053dc5584fef7379dcbca0556eacbfd5675adacff1de63cc30fad8f6c17559  p0001-iommu-arm-smmu-qcom-Skip-the-TTBR1-quirk-for-MSM8998.patch
 51dcee155f7b1912bd30da88f2f877c6601f2f856f9437aa6da93e1b8dc5dc2fde07b99234bcdb8f8f7a62deaede3563d0959e0e9f628910ae90ad069b6b3c51  p0002-iommu-arm-smmu-qcom-Add-MSM8998-and-SDM660-mss-compa.patch
 7f01aca3b3ce0c3993094019fb92c44f459864bfe46b1d318b41e1def593fd2fd2fd7c7b35efdcd1918fe45cd24372460d63345f0686fa583f2292cafef9bb31  p0004-clk-qcom-gcc-msm8998-Mark-hmss-gpu-ahb-critical.patch
@@ -200,7 +220,6 @@ fa823a7ec959c493de9fc1e32e98361c1e9fc2556a8d419632503980aa0be84fbffe25001cce8652
 a923e9db4dfe60bb0cbd2a487e885c461a4969d67b208fa5b35b43525e76d3ef0b5eedc17883d20eb5559ff687798c7a41c39522cc71c6b7bb04454edaaf8227  p0038-media-qcom-camss-vfe-4-8-override-the-write-master-c.patch
 6f21ace97e09eb29652e0e1397568db18b42a6ed61521c032b76d304abd5ac99216b9cfbcc582d6e0d3c8d4d0c8197955670eaeaeb056b793df2257e500808f0  p0039-media-qcom-camss-vfe-4-8-keep-the-bus-bridge-out-of-.patch
 878e5766606dda0b3a42521f0754299cc8fc2b9ed1db2630de3bf670f3b981546fae8124648a44d321bc691c13831c9cf6180a9bd53f550db0f442b84bf3bd7e  p0040-dt-bindings-media-qcom-msm8998-camss-document-the-MS.patch
-5552f2db1eff49415b0c9c67997f1b3533307cf70e8eafb7a9d09a161871cfcf7a12bbf629cc0bcf18ac6556c656066e7c5f11daba0da3875225580c7a32e7c2  p0042-media-qcom-camss-add-support-for-the-MSM8998-CAMSS.patch
 58d140eac9684f52ec9ae1a8a514bc6884bb9cde2ae837c3a42088c2fa3b51e64451833b1cfc91bbd1dc8520ec4b326704a09d57bc2eaf8ad5d0b0b5cb3eee6f  p0045-watchdog-qcom-wdt-add-arm_on_probe-module-parameter.patch
 0b41786fa1fcbb1cf349079809de101a6ca93c73665f0f99ea51f0d3692c7d7205d72e3793aece5664862d137982145ec1517e92fbc767507ada21330a433521  p0049-drm-msm-dpu-msm8998-drop-the-nonexistent-CTL_START-i.patch
 06a6946796cb8ccd83489e047d8adb0a7ca3a0ef9fdfce0289b484d432c5dc14f0e8811140b0103224e7ef1cf92ef378d4f45a47e224cdf21c6d7260e1399a7c  p0050-drm-msm-dsi-serialize-cmd-mode-DCS-transfers-against.patch
@@ -214,6 +233,8 @@ ea51d7c6994fc9d99f9fdd031d61b685ec13e16951ef504d82d51c5c7da1fc715b75de93b08ace2b
 60558d2fec81914ba8f4dfd892d319ae526642dc1eeb1850f66bee8518308cad153746ccd8caa42708c6ca9bfca978612612659c02a792c9181803cacf93469a  p0066-drm-msm-pipeline-commits-by-dropping-the-post-kickof.patch
 aeb9ea565167b1d69dc53d55b6fea2fc4ddadfc6e94cc774c13c9688603e842d5da1a8329e8a3de3e5fae9248db754502b422849b382aeac2c6f2bc0a67f1b63  p0067-drm-msm-devfreq-wake-the-GPU-at-the-top-OPP-not-at-t.patch
 46cf38e34af9fe2171da6bb379ef5a9568df98c3c4baa7140bcacaf305993eb8c332bb80d15f12eb1ed47c541f15c2ae9547f4a51f1f8f73bf592c78de54964e  p0071-pmdomain-qcom-add-support-for-CPR-v3-v4-and-Hardened.patch
+458ece08b37e0ba1e80e76feecf69d55e45354fbeb7c78e012b8b3cadddd02332557e6ef6c7b5ff5822453ea3bc17a0c994f061cc83a8f2bddee859ba05de502  p0072-cpufreq-qcom-hw-implement-CPRh-aware-OSM-programming.patch
+1d1dc454b603ebdb411c3c7a85736da45469781ddc9843fee7760c9fcc41ef2fb189dc44b122c0c650830eaefebee15bb85aecbaf19e1535d7c244c8bd759f1e  p0073-arm64-dts-qcom-msm8998-add-CPRh-and-cpufreq-hw-nodes.patch
 a8bccb87b076e4e38e7c080031c126db77360670a4b55b2161dd9221b0f435ec83110ce298fb5fb8795b814ea6ddd2bcee605dde48a13af6f44a1a1a2678f6ca  p0075-ASoC-q6afe-fix-the-inverted-I2S-word-clock-source.patch
 5ef68c9abee68cf46aab7b350f1ba4f286c851137d36e7433275f56ef58ab1333b71e1d662a2fa66ca022597e7aaca20a41379a3731094e196dcdf07f169ceaa  p0076-ASoC-wcd934x-open-the-slave-port-when-the-stream-sta.patch
 f78487984a7f3c7692847ab7dab7a0116eb3d391c0bc21253ea9c6287d260dcf5a774eba1d3843fca1c18fd87c9cd6ebf821f8e1772c8f7868cdb07ff31eeb0e  p0077-ASoC-wcd934x-derive-EXT_CLK_DIV_RATIO-from-the-MCLK-.patch
@@ -222,6 +243,10 @@ f78487984a7f3c7692847ab7dab7a0116eb3d391c0bc21253ea9c6287d260dcf5a774eba1d3843fc
 1f02fe4e3fc32fca16ba1a5c88f4d6988ff9cfcd20b24e4fab89e1547c4adf983c9fadfc7c3318b39fa66ff18423636f6ebf20af2096668b185cbb91d5bec5d1  p0083-arm64-dts-qcom-msm8998-Add-disabled-slimbus-support.patch
 7f7055ddaedfa538f2e2982c2e418f1a8a40c88374878b652ba5f236e2d2b74b349663755dcb0c16acf2ef939f76cedbb3cc895d04c28308bb81a9ddd5f92862  p0086-cpufreq-qcom-hw-only-read-a-DCVS-control-register-th.patch
 1e9db65edbbbb59b46adef0dee695196dea786f348290cf0b1bda0eb107d753bb595f8ba53b9a1fb7eb8b3b3b655e7cf3f7651bfbda6fe8a2c3f8866a2c65348  p0087-ASoC-wcd934x-unmute-the-TX-PGA-after-the-decimator-i.patch
+ae7f485a6b920c2891877588910ef187d2b315f5b8a9e9c114a2c2d15e4898c12945fbd32f33a657fb9714df4a28f990a99ed5deaee409700dace2ae61932efd  p0089-pmdomain-qcom-cpr3-arm-the-CPRh-loop-only-once-the-O.patch
+85bd91300645d492d91b288587d5531ca3e82e4e2fe663b033dbd6682795b597f8e08c24b4ea5219e4edf115b336a2b27a25161c9ae72568e3f17138779e4ea6  p0090-cpufreq-qcom-hw-BRINGUP-walk-the-OSM-setup-one-step-.patch
+286c84c51a4d4f15990acd7e67a256c8e34600e4f5ccc77b9409bd157541fa7addcee7afb36b4d6412af9338ba71fe0875fe6387d4b22475718b88f0bd1450b2  p0091-pmdomain-qcom-cpr3-BRINGUP-walk-the-CPRh-setup-one-p.patch
+eae7a6b7797eaaf255e70adc210275dd5a235635d203b31ecc678ecc0a898f032aeebe82365b458358501ef9f6bdc72c9ab900c63e74095a503ea9e8953e3899  p0092-cpufreq-qcom-hw-do-not-device-link-a-CPU-to-its-CPRh.patch
 5ae0db826b54876b7021c60c0230912e907fe06de824f7b2de5c916f293181d708aea10cfa8d590c3b61dd9355e3721d30fa99f6a09db18eec3ac264c1ec9e21  p0094-clk-qcom-mmcc-msm8998-keep-the-MMSS-config-NoC-AHB-c.patch
 c50a91b285d600a93702697ab6092065a023c31065e60b8c1f7e3e7782bdae32f53c1c9881827a7d4b40c71aa0b27a9dbacbe0e6296dba6ffe4a4d80d00acfaa  p0096-arm64-dts-qcom-msm8998-add-the-IPA-block.patch
 4cc8e2b44e4e37d80adeb6f28e2e548990e1ccc800845bde91df194674434e5dff1462d28e885f877d3c4b17a5dc4105bf122e1bf810817387f338aa2c96ce65  p0098-ASoC-wcd934x-apply-the-vendor-register-init-sequence.patch
@@ -231,11 +256,12 @@ d8f97831ee6a7c8b7b9d9d05fb5ac116d2a1ebd698a1f9192e593582e891f282bde5b7a55ddf5c23
 2e5e174ed2ebbf4bb2ee774c6a80b035273d71b9fdf2db1a59f60375f7dc700803ea8d64470a6a67d660be57684d67b51044d58a4efd80a731f6fb23e5b0d963  p0104-ASoC-wcd934x-parse-the-mic-bias-voltages-from-the-de.patch
 463616ea9dfbd8d47112ef3df5efe5ba11e52c8e9fe78cd1fdbb9733882dcf644fb55c0a96212804012f664c4952b767d5ba520b6ee0e793eb0f85c4d83bc7ab  p0105-media-qcom-camss-vfe-4-8-write-the-write-master-addr.patch
 9ef3d2c86f89089495d213496a3c4343e24fdbc1563e28ce7c7503fe31b25e606f5b9c684493e2519cfefe14dae762fa3db510b3a8596ca33eeb7306d0ee855a  p0107-media-qcom-camss-vfe-gen1-write-every-frame-the-call.patch
-5e3cde37e22e855c6b7e8a1db3664ac1aa210cf5f88e971bf8c57786999f1afa4e51612daafb351c0e83714b30e0c63ec2c954ef360d3485aaac0826b9897939  p0108-media-qcom-camss-ispif-clear-the-msm8998-interface-s.patch
+c4c374fd3b94aca43dff73c7b209ffaf0b4826b2f5f95e8b44bcc70d66977929ef2ed94afbb737029850a2636c92f8e5e8c126bd2e26512ae91597b0fab769ac  p0111-cpufreq-qcom-hw-msm8998-request-a-corner-before-star.patch
 8375c3051ab6f22690711a2fe91f02f9fd84add30bf7261f149f54eabee4bf7268d5061a9e5a69ca05838fa642bf5adb1af006b2ef196b103b60ea3cf2518c28  p0112-wifi-ath10k-handle-the-DROP-HTT-tx-completion-status.patch
 f8f046ae9dc260d7802c9cfd20cfec17f1c7d1129023b6d9616ed77ecc2a15cf840d09a1e6105fd66c9d679e119bb9a2baf9fd4148ae4c6d54f8dba5dfe23ea3  p0113-wifi-ath10k-restart-the-firmware-when-a-SET_KEY-inst.patch
 e8d0bd79021f93644c5496b94956cc0c165901fa7e541d11ea6f0a388ba5397dba81e6a937305da99e73ceff4cc9d4e640b877dbaf4a07d1428cc1138579e288  p0114-ASoC-codecs-wcd-mbhc-v2-fix-double-release-of-the-MI.patch
 867dd919e34804a67d2e1a54cf2aa205e2be2efc68adc6bf31f83c300f5060e520938a21b409a29338f40fa1543b7177ac61a340c7488b8646f04cb957eb9f01  p0115-media-qcom-camss-vfe-reference-count-the-power-domai.patch
+60293c413608df32fb8f3308abe43350ba2947bbe28be57ec6c59f62bf314685f05ff574625c32394110245fcee9961cfcf7fd92e24a9562ed3c6a350ad61924  p0116-cpufreq-qcom-hw-msm8998-program-the-APM-threshold-co.patch
 b70dc4578354b2e9f7837a0987ad1241f6f665ad0773a5ce8b7a9b99f803b485c469240392db3e34cf738420e63e977c1325ecc57d86bea7768e340c09bc0c8d  p0120-media-qcom-camss-csiphy-add-a-module-parameter-to-sw.patch
 74ce82f7da3145c9cbbeff335b08e225053c0801a5f4fa8dbe605a34d351cdbb00b0b85569c7593d8ab7a48c09a66ef65782c44c5f28e749c31eb13b206ffe21  p0121-drm-msm-do-not-tear-down-shared-VM-mappings-on-GEM-h.patch
 f552fcf6926d74e86e2dba3f600871285f8be8b98fc7a9415295c6c18784b13f7a7257958f3c19b69fb446e2c9d0dcf0829a3372bdd6be6e65388f9a0bb3dc24  p0122-wifi-ath10k-shorten-the-QMI-transaction-timeout-to-t.patch
@@ -289,8 +315,9 @@ ebdc79ad3370bec30aaec6c1997f20c703316c83f70e34845fd24ba49790869c8ef9f385d77e1348
 91afad8ec4f9d3ea015db711ffe8d9fffb56d5dc915726328014b2696be099dbb7f4b9a7b798818b14cf6aadea45132ff54468588ee2230d05ba4638137cce1e  p0243-wifi-ath10k-trust-the-WMI-service-map-for-WoWLAN-on-.patch
 46f5e0722f9e5456aaffafb5877d01d245bdb0b2acea063a7c1cd6e03bbec0321e56053c38182601c28ebd998d92d2f4ce4a184b342f62638c6427be2860f8d8  p0249-thermal-qcom-lmh-support-the-msm8998-limiter-thermal.patch
 f7cdb93e913219363ece763a9305ee9f699a59796f441bb8278933d4088b376026954d1cc1fdf1a7858a0c08a4c91c413bd431021ca9071eb22ad4fe8001b167  p0251-drm-msm-a5xx-enable-the-A540-s-on-die-limiter-and-fe.patch
-e4679ebdea37a338d5ac653333ac3fd864b84af22f7d6d4e2f37801b0d7475fb7330f5dba5c3c00ace285cf9553b90a4f2106a55d5aaec5bca2d02c5b244701f  0010-touch-irq-level.patch
-e45841e0b3cbd483eb7bc6514816615c085bce7e093d57358e727fc447a41446549f76dbe87a73a9b597a97891e12890aa0746f2859025805e3f7524c5943573  0011-touch-f12-props.patch
-6a6ecf53cd091bdcd0e9a5fbab0881415eb80047bf24b0a6d04e9f6eaf1e315b8d744ff0ea3aa77c997121f22d12e0658a0230483fe6046488ea9bbe26f59104  0012-touch-rails.patch
-af189480668078a39e8b5f1c62c71de086402b9f6edfd3a1bc72f0e24a4e4bb8e08aa8cd78ceb7654d7fc8da266a307b5bc55cf89d81bc97e62e040ee4a1ea00  0013-gpu-opp-voltages.patch
+cffad7ec029ed4cc33fbbf2557f223712f4e29e999201c5bc3b25743be410269e390c26b80b79a0e1fdb8d0a123149f14db440e534521db173a1d91d18088bce  0014-cpufreq-related-cpus-count.patch
+382ec6680dc9683239cdce2b763b7f529403cb43530412ec6e87d219a60c65aeabfd05c359dc3e6d24c9f8301c6e50bf7f024832fab6c7ac5988624eaf744ed4  0015-tangshui-dts-nodes.patch
+4e02f75c927a10cb5c18978959fc8bd359efd9c16e7cc336cf1bd8bff710891d2b65b4aa2fe142fe240fce86f7bae16f45b16e1fc7f7be9e5bea77177cefce06  0016-tfa9888-pins.patch
+27c756cff4b8b96f8175e92f31b76b0ffa8b07a92a4e79762e69218eaa09390c2c3134cd4b24bd7c5b26933d6dc2965d0f3990d17617c51bb212f0bb70b1a047  0017-enable-cprh.patch
+bbe04e8b656525df0a1da43c55bd6da9761570be199ff3c7b357396835d9e56ef1d74675d76a0f2cdcab659f6f14fd73abf48e50129142d093b9165479098ad1  0019-msm8998-uses-tz.patch
 "

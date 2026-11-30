@@ -1,0 +1,20 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] arm64: dts: qcom: sagit: enable the CPRh and cpufreq-hw nodes
+
+Both nodes come in disabled from the SoC dtsi; the board has to switch
+them on for the OSM/CPRh clock and voltage scaling to register.
+
+--- a/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
++++ b/arch/arm64/boot/dts/qcom/msm8998-xiaomi-sagit.dts
+@@ -948,3 +948,11 @@
+ 		input-enable;
+ 	};
+ };
++
++&cpufreq_hw {
++	status = "okay";
++};
++
++&apc_cprh {
++	status = "okay";
++};

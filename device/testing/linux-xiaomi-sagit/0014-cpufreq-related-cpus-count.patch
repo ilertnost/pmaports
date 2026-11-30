@@ -1,0 +1,44 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] cpufreq: qcom-hw: return the related CPU count for msm8998
+
+The CPRh-aware OSM programming path needs the number of CPUs in the
+frequency domain, but 7.4's qcom_get_related_cpus() still discarded it.
+Report the count and fail loudly when a domain ends up with no CPUs.
+
+--- a/drivers/cpufreq/qcom-cpufreq-hw.c
++++ b/drivers/cpufreq/qcom-cpufreq-hw.c
+@@ -1187,10 +1187,14 @@ static int qcom_get_related_cpus(int index, struct cpumask *m)
+ 			continue;
+ 
+-		if (index == args.args[0])
+-			cpumask_set_cpu(cpu, m);
++		if (index == args.args[0]) {
++			cpumask_set_cpu(cpu, m);
++			count++;
++		}
+ 
+ 		of_node_put(args.np);
+ 	}
++
++	return count > 0 ? count : -EINVAL;
+ }
+ 
+ static void qcom_lmh_dcvs_notify(struct qcom_cpufreq_data *data)
+@@ -1623,9 +1627,15 @@ static int qcom_cpufreq_hw_cpu_init(struct cpufreq_policy *policy)
+ 	index = args.args[0];
+ 	of_node_put(args.np);
+ 	data = &qcom_cpufreq.data[index];
+ 
+-	qcom_get_related_cpus(index, policy->cpus);
+-	if (cpumask_empty(policy->cpus)) {
++	ret = qcom_get_related_cpus(index, policy->cpus);
++	if (ret < 0) {
++		dev_err(dev, "Domain-%d failed to get related CPUs: %d\n",
++			index, ret);
++		return ret;
++	}
++
++	if (cpumask_empty(policy->cpus)) {
+ 		dev_err(dev, "Domain-%d failed to get related CPUs\n", index);
+ 		return -ENOENT;
+ 	}
