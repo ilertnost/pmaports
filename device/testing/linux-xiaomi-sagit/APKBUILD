@@ -84,6 +84,8 @@ source="
 	p0090-cpufreq-qcom-hw-BRINGUP-walk-the-OSM-setup-one-step-.patch
 	p0091-pmdomain-qcom-cpr3-BRINGUP-walk-the-CPRh-setup-one-p.patch
 	p0092-cpufreq-qcom-hw-do-not-device-link-a-CPU-to-its-CPRh.patch
+	p0093-cpufreq-qcom-hw-let-the-genpd-core-bind-the-CPRh-req.patch
+	p0109-pmdomain-qcom-cpr3-look-up-the-CPRh-thread-instead-o.patch
 	p0094-clk-qcom-mmcc-msm8998-keep-the-MMSS-config-NoC-AHB-c.patch
 	p0096-arm64-dts-qcom-msm8998-add-the-IPA-block.patch
 	p0098-ASoC-wcd934x-apply-the-vendor-register-init-sequence.patch
@@ -157,6 +159,7 @@ source="
 	0016-tfa9888-pins.patch
 	0017-enable-cprh.patch
 	0020-osm-stop-writable.patch
+	0021-cpufreq-opp-table.patch
 "
 builddir="$srcdir/linux-7.4-rc4"
 prepare() { default_prepare; cp "$srcdir/$_config" .config; }
@@ -247,6 +250,8 @@ ae7f485a6b920c2891877588910ef187d2b315f5b8a9e9c114a2c2d15e4898c12945fbd32f33a657
 85bd91300645d492d91b288587d5531ca3e82e4e2fe663b033dbd6682795b597f8e08c24b4ea5219e4edf115b336a2b27a25161c9ae72568e3f17138779e4ea6  p0090-cpufreq-qcom-hw-BRINGUP-walk-the-OSM-setup-one-step-.patch
 286c84c51a4d4f15990acd7e67a256c8e34600e4f5ccc77b9409bd157541fa7addcee7afb36b4d6412af9338ba71fe0875fe6387d4b22475718b88f0bd1450b2  p0091-pmdomain-qcom-cpr3-BRINGUP-walk-the-CPRh-setup-one-p.patch
 eae7a6b7797eaaf255e70adc210275dd5a235635d203b31ecc678ecc0a898f032aeebe82365b458358501ef9f6bdc72c9ab900c63e74095a503ea9e8953e3899  p0092-cpufreq-qcom-hw-do-not-device-link-a-CPU-to-its-CPRh.patch
+9fbcbff0108cf82be3b2624312cfb1adbc21daa78ae629844ef93cd5c795b0bbf210b813d8d6f7bace12952e1806abbb8fee06bcbafe3d17bdc56bd4c5a1760b  p0093-cpufreq-qcom-hw-let-the-genpd-core-bind-the-CPRh-req.patch
+829055534cdf5106fd004f01c5b816c1e0260ef157113aa51c4eae4631deb420f6c868286be05c7d7b6d8d2de3dae15abb6845ebb8ac1faa18b7c0b7c9713049  p0109-pmdomain-qcom-cpr3-look-up-the-CPRh-thread-instead-o.patch
 5ae0db826b54876b7021c60c0230912e907fe06de824f7b2de5c916f293181d708aea10cfa8d590c3b61dd9355e3721d30fa99f6a09db18eec3ac264c1ec9e21  p0094-clk-qcom-mmcc-msm8998-keep-the-MMSS-config-NoC-AHB-c.patch
 c50a91b285d600a93702697ab6092065a023c31065e60b8c1f7e3e7782bdae32f53c1c9881827a7d4b40c71aa0b27a9dbacbe0e6296dba6ffe4a4d80d00acfaa  p0096-arm64-dts-qcom-msm8998-add-the-IPA-block.patch
 4cc8e2b44e4e37d80adeb6f28e2e548990e1ccc800845bde91df194674434e5dff1462d28e885f877d3c4b17a5dc4105bf122e1bf810817387f338aa2c96ce65  p0098-ASoC-wcd934x-apply-the-vendor-register-init-sequence.patch
@@ -320,4 +325,5 @@ cffad7ec029ed4cc33fbbf2557f223712f4e29e999201c5bc3b25743be410269e390c26b80b79a0e
 4e02f75c927a10cb5c18978959fc8bd359efd9c16e7cc336cf1bd8bff710891d2b65b4aa2fe142fe240fce86f7bae16f45b16e1fc7f7be9e5bea77177cefce06  0016-tfa9888-pins.patch
 27c756cff4b8b96f8175e92f31b76b0ffa8b07a92a4e79762e69218eaa09390c2c3134cd4b24bd7c5b26933d6dc2965d0f3990d17617c51bb212f0bb70b1a047  0017-enable-cprh.patch
 99cc6da6d1ec88fcaab389b4fe225e1241f2f7b69303b17ef6c89df1a38c3f3a9778b177025a0adf2b34fdf86e4171a1c400ad3dc6c69a3cefabcc3693d70b52  0020-osm-stop-writable.patch
+ed07db270db6747a5bcbbad49ccc22ee6734ba507d484c22f8867e6e5c691268e267424159173fc12d82beec3eb56eaf3fded23ffb80578560d5532970f5a5f7  0021-cpufreq-opp-table.patch
 "
