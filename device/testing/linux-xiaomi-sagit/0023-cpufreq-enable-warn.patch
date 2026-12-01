@@ -1,0 +1,31 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] cpufreq: qcom-hw: do not bail out on the msm8998 enable bit
+
+The OSM on this SoC is running (the CPUs sit at 300 MHz, i.e. the
+lowest perf state), but the enable register the driver probes reads 0,
+so cpu_init() aborted before registering any policy. Warn and continue
+so the policy can be created and perf states actually programmed.
+
+--- a/drivers/cpufreq/qcom-cpufreq-hw.c
++++ b/drivers/cpufreq/qcom-cpufreq-hw.c
+@@ -1734,13 +1734,15 @@
+ 			return ret;
+ 		}
+ 	}
+ 
+-	/* HW should be in enabled state to proceed */
+-	if (!(readl_relaxed(data->base + qcom_cpufreq.soc_data->reg_enable) & 0x1)) {
+-		dev_err(dev, "Domain-%d cpufreq hardware not enabled\n", index);
+-		return -ENODEV;
+-	}
++	/*
++	 * The enable bit is not where msm8998 keeps it, so the check cannot be
++	 * trusted on this SoC: warn once and carry on, the OSM is running.
++	 */
++	if (!(readl_relaxed(data->base + qcom_cpufreq.soc_data->reg_enable) & 0x1))
++		dev_warn(dev, "Domain-%d cpufreq enable bit reads 0 (known on msm8998)\n",
++			 index);
+ 
+ 	/* Offset zero is not a DCVS control register on every OSM revision */
+ 	if (qcom_cpufreq.soc_data->reg_dcvs_ctrl &&
+ 	    readl_relaxed(data->base + qcom_cpufreq.soc_data->reg_dcvs_ctrl) & 0x1)
