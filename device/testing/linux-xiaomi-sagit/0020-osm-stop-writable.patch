@@ -1,0 +1,19 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] cpufreq: qcom-hw: let the OSM walk be bisected at runtime
+
+The walk parameter is read-only, which means every bisect step costs a
+kernel build and a flash. Make it writable so a step can be chosen from
+sysfs and the driver re-probed (unbind/bind) without rebooting, while
+still defaulting to the safe "program nothing" value.
+
+--- a/drivers/cpufreq/qcom-cpufreq-hw.c
++++ b/drivers/cpufreq/qcom-cpufreq-hw.c
+@@ -305,7 +305,7 @@
+  * Zero programs nothing, which is the known-good control.
+  */
+ static int osm_setup_stop;
+-module_param(osm_setup_stop, int, 0444);
++module_param(osm_setup_stop, int, 0644);
+ MODULE_PARM_DESC(osm_setup_stop,
+ 		 "stop OSM programming after step N (0: program nothing)");
+ 

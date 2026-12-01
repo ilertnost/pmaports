@@ -156,7 +156,7 @@ source="
 	0015-tangshui-dts-nodes.patch
 	0016-tfa9888-pins.patch
 	0017-enable-cprh.patch
-	0019-msm8998-uses-tz.patch
+	0020-osm-stop-writable.patch
 "
 builddir="$srcdir/linux-7.4-rc4"
 prepare() { default_prepare; cp "$srcdir/$_config" .config; }
@@ -319,5 +319,5 @@ cffad7ec029ed4cc33fbbf2557f223712f4e29e999201c5bc3b25743be410269e390c26b80b79a0e
 382ec6680dc9683239cdce2b763b7f529403cb43530412ec6e87d219a60c65aeabfd05c359dc3e6d24c9f8301c6e50bf7f024832fab6c7ac5988624eaf744ed4  0015-tangshui-dts-nodes.patch
 4e02f75c927a10cb5c18978959fc8bd359efd9c16e7cc336cf1bd8bff710891d2b65b4aa2fe142fe240fce86f7bae16f45b16e1fc7f7be9e5bea77177cefce06  0016-tfa9888-pins.patch
 27c756cff4b8b96f8175e92f31b76b0ffa8b07a92a4e79762e69218eaa09390c2c3134cd4b24bd7c5b26933d6dc2965d0f3990d17617c51bb212f0bb70b1a047  0017-enable-cprh.patch
-bbe04e8b656525df0a1da43c55bd6da9761570be199ff3c7b357396835d9e56ef1d74675d76a0f2cdcab659f6f14fd73abf48e50129142d093b9165479098ad1  0019-msm8998-uses-tz.patch
+99cc6da6d1ec88fcaab389b4fe225e1241f2f7b69303b17ef6c89df1a38c3f3a9778b177025a0adf2b34fdf86e4171a1c400ad3dc6c69a3cefabcc3693d70b52  0020-osm-stop-writable.patch
 "
