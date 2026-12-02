@@ -161,6 +161,7 @@ source="
 	0020-osm-stop-writable.patch
 	0021-cpufreq-opp-table.patch
 	0023-cpufreq-enable-warn.patch
+	0024-dpu-ktime-vblank.patch
 "
 builddir="$srcdir/linux-7.4-rc4"
 prepare() { default_prepare; cp "$srcdir/$_config" .config; }
@@ -328,4 +329,5 @@ cffad7ec029ed4cc33fbbf2557f223712f4e29e999201c5bc3b25743be410269e390c26b80b79a0e
 99cc6da6d1ec88fcaab389b4fe225e1241f2f7b69303b17ef6c89df1a38c3f3a9778b177025a0adf2b34fdf86e4171a1c400ad3dc6c69a3cefabcc3693d70b52  0020-osm-stop-writable.patch
 ed07db270db6747a5bcbbad49ccc22ee6734ba507d484c22f8867e6e5c691268e267424159173fc12d82beec3eb56eaf3fded23ffb80578560d5532970f5a5f7  0021-cpufreq-opp-table.patch
 f770ab105c8e0389447c2068bccd5eb4af3a87bbe795e35b4ef6588335dd61e4665069addf011bd8ef48e50d7bc17ed29f354e9cab678edb45e487c2cc371e40  0023-cpufreq-enable-warn.patch
+7d67cce34972122a443b3554c2cdd413df99565815e0fb2b3bcf63d4c5bd144c58108ab326d968b0b32f2a14d8a29aca5bf04e9bb9e6ac8b6f8096c03aac8daa  0024-dpu-ktime-vblank.patch
 "

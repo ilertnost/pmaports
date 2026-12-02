@@ -1,0 +1,28 @@
+From: MultiTool <dev@localhost>
+Subject: [PATCH] drm/msm/dpu: use the interrupt time for vblank events
+
+With the helper the pageflip/vblank timestamps come from the tearcheck
+counter and land behind the monotonic clock on sagit, so every frame is
+reported as an invalid presentation timestamp (thousands per minute) and
+the compositor's pacing falls apart. Drop the callback and let DRM use
+ktime_get() from the interrupt instead.
+
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+@@ -1866,9 +1866,15 @@
+ 	.verify_crc_source = dpu_crtc_verify_crc_source,
+ 	.set_crc_source = dpu_crtc_set_crc_source,
+ 	.enable_vblank  = msm_crtc_enable_vblank,
+ 	.disable_vblank = msm_crtc_disable_vblank,
+-	.get_vblank_timestamp = drm_crtc_vblank_helper_get_vblank_timestamp,
++	/*
++	 * The helper stamps events from the hardware TE counter, and on this
++	 * panel the value it produces is consistently behind the monotonic
++	 * clock (kwin rejects it: "invalid presentation timestamp"), which
++	 * wrecks the compositor's frame pacing. Without the callback DRM
++	 * stamps vblank events with the ktime of the interrupt itself.
++	 */
+ 	.get_vblank_counter = dpu_crtc_get_vblank_counter,
+ };
+ 
+ static const struct drm_crtc_helper_funcs dpu_crtc_helper_funcs = {
