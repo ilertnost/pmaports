@@ -51,6 +51,8 @@ source="
 	p0024-ASoC-codecs-add-TI-TAS2557-smart-amplifier-driver.patch
 	p0026-arm64-dts-qcom-pmi8998-add-fuel-gauge-node.patch
 	p0030-drm-msm-adreno-don-t-put-the-global-address-space-at.patch
+	0031-drm-msm-adreno-base-the-TTBR1-global-vm-in-the-sign-.patch
+	p0032-drm-msm-a5xx-don-t-preempt-while-per-process-pagetab.patch
 	p0033-drm-msm-a5xx-log-where-the-global-vm-kernel-buffers-.patch
 	p0034-drm-msm-adreno-attach-the-OPP-regulator-when-the-GPU.patch
 	p0035-media-qcom-camss-csiphy-take-the-settle-rate-from-th.patch
@@ -69,6 +71,7 @@ source="
 	p0063-power-supply-qcom_smbx-don-t-zero-USBIN-voltage-curr.patch
 	p0066-drm-msm-pipeline-commits-by-dropping-the-post-kickof.patch
 	p0067-drm-msm-devfreq-wake-the-GPU-at-the-top-OPP-not-at-t.patch
+	p0068-clk-qcom-gcc-msm8998-the-MMSS-and-GPU-GPLL0_DIV-feed.patch
 	p0071-pmdomain-qcom-add-support-for-CPR-v3-v4-and-Hardened.patch
 	p0072-cpufreq-qcom-hw-implement-CPRh-aware-OSM-programming.patch
 	p0073-arm64-dts-qcom-msm8998-add-CPRh-and-cpufreq-hw-nodes.patch
@@ -219,6 +222,8 @@ ba102ccb33dc94c0b5147d7d198ae43565248b37b5c70004624ee1f3e991d9e1104390e7b0e13a41
 10f136c76bd6d1e1dfb5267be063df3862afc9d6d1ff0d6673a7443978fc5dcf88a83705f4c9e1fceef91fd9e1f25160c8684df2dba3ed5f479ca4d63ed10e03  p0024-ASoC-codecs-add-TI-TAS2557-smart-amplifier-driver.patch
 f9dea6ba6a0feaa246e2a6fdb0ff9f335067ab8295806c109f91cee1bdccd1992cf819bd4832dee3236ddb64eae0f5c0ca278eb1152610527bbca84d5f370db6  p0026-arm64-dts-qcom-pmi8998-add-fuel-gauge-node.patch
 31b9b7d1d19a42f94ddbe0b0d31afcd160433d8d0b8f96ef4f19a1285150abcbefcdebb6e129c0c0fc1531492b237d328dea32435c575f4c313c9e3cc832ae85  p0030-drm-msm-adreno-don-t-put-the-global-address-space-at.patch
+7d2cf33e8d86d8c9fce81ea0fa45858e3d2cab9d50ccb73afa0dfb1c33060affb252fc054b5c05ba270b1157f37f304d8ce356fbe98d2c6a5bd3f24d5274a04b  0031-drm-msm-adreno-base-the-TTBR1-global-vm-in-the-sign-.patch
+832ecf3ca83d30c6df972bc788341f2f990562614566cab4bdca185754fcc6836363dc1cf8ebfa4fb7b1861495c155051ffaad249298e4ff3a5089afdac0a675  p0032-drm-msm-a5xx-don-t-preempt-while-per-process-pagetab.patch
 89f23e78aaf408edb3c25a8404f61e7df784c33cd2971ce9c2bd05e54b3a4b073c5bb6b3121592c07176a8cb62c62f999c44458da719cd059cf6db7b9f5f23a2  p0033-drm-msm-a5xx-log-where-the-global-vm-kernel-buffers-.patch
 1dc759ca9e0f4ebdc8f12ef7ea67dbe2dceb638bc21d41e271ed8912bbf44d7c8f9dbfe477d5a3b83369c213722ce3a66ecbff6c801f6016e5c5cec187f92b69  p0034-drm-msm-adreno-attach-the-OPP-regulator-when-the-GPU.patch
 fa823a7ec959c493de9fc1e32e98361c1e9fc2556a8d419632503980aa0be84fbffe25001cce86526dfbb1329e10616d077f81658c82d88a96c70e418b2a16f8  p0035-media-qcom-camss-csiphy-take-the-settle-rate-from-th.patch
@@ -237,6 +242,7 @@ ea51d7c6994fc9d99f9fdd031d61b685ec13e16951ef504d82d51c5c7da1fc715b75de93b08ace2b
 894e8a85d93e52748238c27f684257c1d081d1d30815ff0b20814642f6a6633963232722c5d24d1293befc39a805b5316437cc9a1bcd8dc44b5f3a436adb7f61  p0063-power-supply-qcom_smbx-don-t-zero-USBIN-voltage-curr.patch
 60558d2fec81914ba8f4dfd892d319ae526642dc1eeb1850f66bee8518308cad153746ccd8caa42708c6ca9bfca978612612659c02a792c9181803cacf93469a  p0066-drm-msm-pipeline-commits-by-dropping-the-post-kickof.patch
 aeb9ea565167b1d69dc53d55b6fea2fc4ddadfc6e94cc774c13c9688603e842d5da1a8329e8a3de3e5fae9248db754502b422849b382aeac2c6f2bc0a67f1b63  p0067-drm-msm-devfreq-wake-the-GPU-at-the-top-OPP-not-at-t.patch
+deef6373f79bff22d5c02b5282376ed86ded77989117e07243399ee8aa538a376120c06f61e873dc70245a36d065041ba0eff38da058963206bceb962d6409de  p0068-clk-qcom-gcc-msm8998-the-MMSS-and-GPU-GPLL0_DIV-feed.patch
 46cf38e34af9fe2171da6bb379ef5a9568df98c3c4baa7140bcacaf305993eb8c332bb80d15f12eb1ed47c541f15c2ae9547f4a51f1f8f73bf592c78de54964e  p0071-pmdomain-qcom-add-support-for-CPR-v3-v4-and-Hardened.patch
 458ece08b37e0ba1e80e76feecf69d55e45354fbeb7c78e012b8b3cadddd02332557e6ef6c7b5ff5822453ea3bc17a0c994f061cc83a8f2bddee859ba05de502  p0072-cpufreq-qcom-hw-implement-CPRh-aware-OSM-programming.patch
 1d1dc454b603ebdb411c3c7a85736da45469781ddc9843fee7760c9fcc41ef2fb189dc44b122c0c650830eaefebee15bb85aecbaf19e1535d7c244c8bd759f1e  p0073-arm64-dts-qcom-msm8998-add-CPRh-and-cpufreq-hw-nodes.patch
